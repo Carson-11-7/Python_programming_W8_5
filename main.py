@@ -1,5 +1,5 @@
 import template as temp
-import A8_T5_lib as lib
+import A8_T5_Lib as lib
 
 def show_main_options() -> None:
     print("Options:\n1 - Login\n2 - Register\n0 - Exit")
