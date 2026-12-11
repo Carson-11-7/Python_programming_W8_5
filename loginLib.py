@@ -3,38 +3,52 @@ import hashlib
 CREDENTIALS_FILE = "credentials.txt"
 DELIMITER = ";"
 
-def hash_password(PPassword: str) -> str:
-    return hashlib.md5(PPassword.encode("UTF-8")).hexdigest()
+
+def hash_password(password: str) -> str:
+    return hashlib.md5(password.encode("UTF-8")).hexdigest()
+
 
 def read_credentials() -> list[list[str]]:
     credentials: list[list[str]] = []
-    with open(CREDENTIALS_FILE, "r", encoding="UTF-8") as source:
-        for row in source:
-            row = row.strip()
-            if len(row) == 0:
-                continue
-            credentials.append(row.split(DELIMITER))
+    try:
+        with open(CREDENTIALS_FILE, "r", encoding="UTF-8") as source:
+            for row in source:
+                row = row.strip()
+                if row:
+                    credentials.append(row.split(DELIMITER))
+    except FileNotFoundError:
+        pass
     return credentials
 
-def register_user(PUsername: str, PPassword: str) -> None:
-    new_user_id = len(read_credentials())
-    row = DELIMITER.join([str(new_user_id), PUsername, hash_password(PPassword)])
+
+def register(username: str, password: str) -> None:
+    user_id = len(read_credentials())
+    row = DELIMITER.join([str(user_id), username, hash_password(password)])
     with open(CREDENTIALS_FILE, "a", encoding="UTF-8") as filehandle:
         filehandle.write(row + "\n")
     return None
 
-def login_user(PUsername: str, PPassword: str):
-    password_hashed = hash_password(PPassword)
-    credentials = read_credentials()
-    for user in credentials:
-        username = user[1]
-        stored_password = user[2]
-        if username == PUsername and stored_password == password_hashed:
+
+def viewProfile(username: str) -> list[str]:
+    for user in read_credentials():
+        if user[1] == username:
             return user
     return []
 
-def exist_user(PUsername: str) -> bool:
-    for user in read_credentials():
-        if user[1] == PUsername:
-            return True
-    return False
+
+def login(username: str, password: str) -> list[str]:
+    user = viewProfile(username)
+    if user and user[2] == hash_password(password):
+        return user
+    return []
+
+
+def change_password(username: str, new_password: str) -> None:
+    credentials = read_credentials()
+    for user in credentials:
+        if user[1] == username:
+            user[2] = hash_password(new_password)
+    with open(CREDENTIALS_FILE, "w", encoding="UTF-8") as filehandle:
+        for user in credentials:
+            filehandle.write(DELIMITER.join(user) + "\n")
+    return None
