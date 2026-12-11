@@ -5,6 +5,7 @@ def show_main_options() -> None:
     print("Options:\n1 - Login\n2 - Register\n0 - Exit")
     return None
 
+
 def show_user_options() -> None:
     print("User menu:\n1 - View profile\n2 - Change password\n0 - Log out")
 
